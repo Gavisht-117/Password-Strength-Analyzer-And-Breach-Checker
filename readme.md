@@ -1,20 +1,50 @@
 ## Password Strength Analyzer & Breach Checker
 
 ## What does it do?
-This project analyzes the strength of your password and gives a score out of 5.
-It also checks if your password has ever been breached before so you can use a password that is more secure.
+This project analyzes the strength of your password and gives a score from 0 to 4.
+It provides warnings and suggestions and checks whether the password has appeared in known data breaches.
 
 ## How does it work?
-This works using the HaveIBeenPwned API to check if your password has been breached before by using hashes so they never actually know what is your password. The API only takes the first 5 letters of your password after it has been hashed using SHA-1 algorithm.The API matches all hashes that matches with the first 5 letters of the given hash.The remaining part of the hash is then compared locally on your machine to check if your password appears in the returned list, meaning your full password or full hash never leaves your device.
+The password is hashed locally using SHA-1. Only the first five characters of the resulting hash are sent to the Have I Been Pwned Pwned Passwords API.
+The API returns possible matching hash suffixes, and the remaining comparison happens locally.
+The full password and complete hash never leave the device.
 
-## How to run?
-Its simple just go to "main.py" and run the code and enter your password.
+## How to run
+
+Python 3.10 or newer is required.
+
+One-time setup:
+
+```bash
+python -m venv .venv
+.venv/bin/python -m pip install -e .
+```
+
+Run the application:
+
+```bash
+.venv/bin/python main.py
+```
+
+If the required dependencies are already installed globally, you can simply run:
+
+```bash
+python main.py
+```
+
 
 ## How is the strength analyzed?
-The strength is incremented based on certain 5 parameters:-length,uppercase,lowercase,special characters,digits.Say if your password was "sty2" your strength would be 2/5 because only lowecase and a digit is used.
+The project uses zxcvbn to estimate password guessability. It detects common passwords, dictionary words, repeated characters, dates, sequences, and keyboard patterns, then provides a score, warning, and suggestions.
+
 
 ## What I learned through this project?
-I learned how API calling works,k-anonymity, SHA-1 algorithm and why we dont use SHA-2/3 to fetch hashes for API as most passwords were breached when SHA-1 was used mostly everywhere and SHA-2/3 has better algorithm which makes breaching uncommon than before therefore having lower sample space.
+I learned how API calls work, along with k-anonymity and the role of SHA-1 in the HIBP API.
 
-## Technologies Used:-
-Python 3,HaveIBeenPwned API,requests library
+## Why is SHA-1 used?
+
+SHA-1 is used only because the Have I Been Pwned Pwned Passwords API indexes passwords using SHA-1 hashes. The password is hashed locally, and only the first five characters of the hash are sent to HIBP.
+The API returns possible matching hash suffixes, and the complete comparison happens locally.
+The full password and complete hash never leave the device. SHA-1 is not being used to securely store passwords and should not be used for that purpose. A real authentication system should store passwords using a dedicated password-hashing algorithm such as Argon2id, scrypt, or bcrypt with a unique salt.
+
+## Technologies used
+Python 3, Have I Been Pwned API, Requests, zxcvbn, and pytest.
