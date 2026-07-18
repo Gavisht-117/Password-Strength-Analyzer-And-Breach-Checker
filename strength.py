@@ -1,29 +1,25 @@
-import re
+from zxcvbn import zxcvbn
+
+
+STRENGTH_LABELS = ("Very weak", "Weak", "Average", "Strong", "Very strong")
+
+
 def check_strength(password):
-   strength=0
-   if(len(password)>=8):
-      strength=strength+1
-   for c in password:
-      if(c>='A' and c<='Z'):
-         strength=strength+1
-         break
-   for c in password:
-      if(c>='a' and c<='z'):
-         strength=strength+1
-         break
-   for c in password:
-      if(c>='0' and c<='9'):
-         strength=strength+1
-         break
-   
-   if re.search(r'[!@#$%^&*]', password):
-         strength=strength+1
-         
+    """Estimate password guessability and return concise user feedback."""
+    if not password:
+        return {
+            "score": 0,
+            "label": "Very weak",
+            "warning": "Password cannot be empty.",
+            "suggestions": ["Enter a password or passphrase."],
+        }
 
-   return strength
+    result = zxcvbn(password)
+    score = result["score"]
 
-
-
-    
-      
-   
+    return {
+        "score": score,
+        "label": STRENGTH_LABELS[score],
+        "warning": result["feedback"]["warning"],
+        "suggestions": result["feedback"]["suggestions"],
+    }

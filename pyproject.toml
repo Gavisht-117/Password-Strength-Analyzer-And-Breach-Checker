@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "password-strength-analyzer-and-breach-checker"
+version = "2.0.0.dev0"
+description = "Analyze password guessability and check the HIBP Pwned Passwords service."
+readme = "readme.md"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.32,<3",
+    "zxcvbn==4.5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<10",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools]
+py-modules = ["checker", "strength"]
